@@ -1,17 +1,17 @@
 package com.omniproduct.model;
 
 import jakarta.persistence.*;
-import com.omniproduct.service.ProductProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Map;
 
 @Entity
 @Table(name = "products")
-public class Product implements ProductProperties {
+public class Product implements ProductCatalogApi, ProductLifecycleApi, ProductSupplierApi {
     @Id
     private String id;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "slug", insertable = false, updatable = false)
     private String slug;
 
     @Embedded
@@ -43,37 +43,47 @@ public class Product implements ProductProperties {
         this.id = id;
     }
 
-    public ProductCatalog catalog() {
-        return catalog;
-    }
-
-    public void setSlug(String slug) {
+    @JsonProperty("slug")
+    public void accept(String slug) {
         this.slug = slug;
     }
 
-    public void setCatalog(ProductCatalog catalog) {
+    String value(Object... ignored) {
+        return slug;
+    }
+
+    ProductCatalog getData(Object... ignored) {
+        return catalog;
+    }
+
+    void setData(String slug) {
+        this.slug = slug;
+    }
+
+    void setData(ProductCatalog catalog) {
         this.catalog = catalog;
     }
 
-    public ProductOperations operations() {
+    ProductOperations getData2(Object... ignored) {
         return operations;
     }
 
-    public void setOperations(ProductOperations operations) {
+    void setData2(ProductOperations operations) {
         this.operations = operations;
     }
 
-    public com.omniproduct.model.Supplier supplier() {
+    com.omniproduct.model.Supplier getData3(Object... ignored) {
         return supplier;
     }
 
-    public void setSupplier(com.omniproduct.model.Supplier supplier) {
+    void setData3(com.omniproduct.model.Supplier supplier) {
         this.supplier = supplier;
     }
 
-    @Override
-    public String getSlug() {
-        return slug;
+    @PrePersist
+    @PreUpdate
+    private void synchronizeSlug() {
+        catalog.getData().setSlug(slug);
     }
 
     @Embeddable

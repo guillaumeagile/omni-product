@@ -21,26 +21,15 @@ public class ProductCollections {
     @MapKeyColumn(name = "image_key")
     @Column(name = "image_detail")
     private Map<String, String> images;
-    @ElementCollection
-    @CollectionTable(name = "product_suppliers", joinColumns = @JoinColumn(name = "product_id"))
-    @MapKeyColumn(name = "region")
-    private Map<String, Product.Supplier> suppliersRegions;
-
     public ProductCollections() {}
 
-    public ProductCollections(List<String> discounts, Map<String, String> images,
-                              Map<String, Product.Supplier> suppliersRegions) {
+    public ProductCollections(List<String> discounts, Map<String, String> images) {
         this.discounts = discounts;
         this.images = images;
-        this.suppliersRegions = suppliersRegions;
     }
 
     public List<String> getDiscounts() { return discounts; }
     public void setDiscounts(List<String> discounts) { this.discounts = discounts; }
     public Map<String, String> getImages() { return images; }
     public void setImages(Map<String, String> images) { this.images = images; }
-    public Map<String, Product.Supplier> getSuppliersRegions() { return suppliersRegions; }
-    public void setSuppliersRegions(Map<String, Product.Supplier> suppliersRegions) {
-        this.suppliersRegions = suppliersRegions;
-    }
 }

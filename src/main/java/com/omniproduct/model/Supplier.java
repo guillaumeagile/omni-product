@@ -1,7 +1,7 @@
 package com.omniproduct.model;
 
-import com.omniproduct.service.SupplierProperties;
-import com.omniproduct.service.SupplierData;
+import com.omniproduct.service.SupplierProfile;
+import com.omniproduct.service.SupplierProducts;
 import com.omniproduct.service.ProductService;
 import com.omniproduct.service.SupplierService;
 import jakarta.persistence.*;
@@ -9,7 +9,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "suppliers")
-public class Supplier implements SupplierProperties {
+public class Supplier implements SupplierProfileApi, SupplierLifecycleApi {
     @Id
     private String id;
     private String name;
@@ -18,7 +18,9 @@ public class Supplier implements SupplierProperties {
     private String country;
     private String region;
     @Transient
-    private SupplierData data;
+    private SupplierProfile data;
+    @Transient
+    private SupplierProducts lifecycle;
 
     @OneToMany(mappedBy = "supplier", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Product> products;
@@ -33,7 +35,7 @@ public class Supplier implements SupplierProperties {
         this.contactPhone = contactPhone;
         this.country = country;
         this.region = region;
-        this.data = new SupplierData(name, contactEmail, contactPhone, country, region, null);
+        this.data = new SupplierProfile(name, contactEmail, contactPhone, country, region);
     }
 
     public Supplier(String id, String name, ProductService productService, SupplierService supplierService) {
@@ -46,20 +48,29 @@ public class Supplier implements SupplierProperties {
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
-    public SupplierData data() {
+    SupplierProfile data() {
         if (data == null) {
-            data = new SupplierData(name, contactEmail, contactPhone, country, region, products);
+            data = new SupplierProfile(name, contactEmail, contactPhone, country, region);
         }
         return data;
     }
 
-    public void setData(SupplierData data) {
+    SupplierProducts lifecycle() {
+        if (lifecycle == null) lifecycle = new SupplierProducts(products);
+        return lifecycle;
+    }
+
+    void setData(SupplierProfile data) {
         this.data = data;
         this.name = data.name();
         this.contactEmail = data.contactEmail();
         this.contactPhone = data.contactPhone();
         this.country = data.country();
         this.region = data.region();
-        this.products = data.products();
+    }
+
+    void setLifecycle(SupplierProducts lifecycle) {
+        this.lifecycle = lifecycle;
+        this.products = lifecycle.products();
     }
 }

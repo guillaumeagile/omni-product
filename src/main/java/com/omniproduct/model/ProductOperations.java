@@ -8,16 +8,16 @@ public class ProductOperations {
     @Embedded
     private ProductLogistics logistics = new ProductLogistics();
     @Embedded
-    private ProductInventory inventory = new ProductInventory();
+    private ProductStorage storage = new ProductStorage();
 
     public ProductOperations() {}
 
     public ProductOperations(Double kilos, String volume, Product.Warehouse warehouse,
                              Integer quantity, Integer stock) {
-        this.logistics = new ProductLogistics(kilos, volume, warehouse);
-        this.inventory = new ProductInventory(quantity, stock);
+        this.logistics = new ProductLogistics(kilos, volume);
+        this.storage = new ProductStorage(quantity, stock, warehouse);
     }
 
     public ProductLogistics logistics() { return logistics; }
-    public ProductInventory inventory() { return inventory; }
+    public ProductStorage storage() { return storage; }
 }

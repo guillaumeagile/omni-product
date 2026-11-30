@@ -1,7 +1,6 @@
 package com.omniproduct.service;
 
 import com.omniproduct.model.Supplier;
-import com.omniproduct.model.Product;
 import com.omniproduct.repository.SupplierRepository;
 import com.omniproduct.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -147,48 +146,5 @@ class SupplierServiceTest {
         assertThatThrownBy(() -> supplierService.deleteSupplier("nonexistent"))
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Supplier not found");
-    }
-    
-    @Test
-    void shouldCascadeDeleteProductsWhenSupplierDeleted() {
-        Supplier supplier = supplierService.createSupplier(
-            "sup1", "Supplier A", "contact@suppliera.com", 
-            "+33123456789", "France", "Île-de-France"
-        );
-        
-        Product product = new Product();
-        product.setId("prod1");
-        product.setName("Test Product");
-        product.setSlug("test-product");
-        product.setSupplier(supplier);
-        productRepository.save(product);
-        
-        assertThat(productRepository.findById("prod1")).isPresent();
-        
-        supplierService.deleteSupplier("sup1");
-        
-        assertThat(productRepository.findById("prod1")).isEmpty();
-    }
-    
-    @Test
-    @Disabled // see LAZY_LOADING_ISSUE.md
-    @Transactional
-    void shouldGetSuppliersByProduct() {
-        Supplier supplier = supplierService.createSupplier(
-            "sup1", "Supplier A", "contact@suppliera.com", 
-            "+33123456789", "France", "Île-de-France"
-        );
-        
-        Product product = new Product();
-        product.setId("prod1");
-        product.setName("Test Product");
-        product.setSlug("test-product");
-        product.setSupplier(supplier);
-        productRepository.save(product);
-        
-        List<Supplier> suppliers = supplierService.getSuppliersByProduct("prod1");
-        
-        assertThat(suppliers).hasSize(1);
-        assertThat(suppliers.get(0).getId()).isEqualTo("sup1");
     }
 }

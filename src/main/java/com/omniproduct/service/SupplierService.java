@@ -1,9 +1,10 @@
 package com.omniproduct.service;
 
+import com.omniproduct.model.ContactInfo;
 import com.omniproduct.model.Supplier;
-import com.omniproduct.model.Product;
-import com.omniproduct.repository.SupplierRepository;
-import com.omniproduct.repository.ProductRepository;
+import com.omniproduct.port.ProductStore;
+import com.omniproduct.port.ProductSupplyStore;
+import com.omniproduct.port.SupplierStore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,63 +13,65 @@ import java.util.Optional;
 
 @Service
 public class SupplierService {
-    private final SupplierRepository supplierRepository;
-    private final ProductRepository productRepository;
-    
-    public SupplierService(SupplierRepository supplierRepository, ProductRepository productRepository) {
-        this.supplierRepository = supplierRepository;
-        this.productRepository = productRepository;
+    private final SupplierStore supplierStore;
+    private final ProductStore productStore;
+    private final ProductSupplyStore productSupplyStore;
+
+    public SupplierService(SupplierStore supplierStore, ProductStore productStore,
+                           ProductSupplyStore productSupplyStore) {
+        this.supplierStore = supplierStore;
+        this.productStore = productStore;
+        this.productSupplyStore = productSupplyStore;
     }
-    
+
     public Supplier createSupplier(String id, String name, String contactEmail, String contactPhone,
                                    String country, String region) {
         Supplier supplier = new Supplier(id, name, contactEmail, contactPhone, country, region);
-        return supplierRepository.save(supplier);
+        return supplierStore.save(supplier);
     }
-    
+
     public Optional<Supplier> getSupplier(String id) {
-        return supplierRepository.findById(id);
+        return supplierStore.findById(id);
     }
-    
+
     public List<Supplier> getAllSuppliers() {
-        return supplierRepository.findAll();
+        return supplierStore.findAll();
     }
-    
+
     @Transactional(readOnly = true)
     public List<Supplier> getSuppliersByProduct(String productId) {
-        productRepository.findById(productId)
+        productStore.findById(productId)
             .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
-        return supplierRepository.findAll().stream()
-            .filter(s -> s.getProducts() != null && s.getProducts().stream()
-                .anyMatch(p -> p.getId().equals(productId)))
+        return productSupplyStore.findByProductId(productId)
+            .flatMap(supply -> supplierStore.findById(supply.getSupplierId()))
+            .stream()
             .toList();
     }
-    
+
     public List<Supplier> getSuppliersByCountry(String country) {
-        return supplierRepository.findByCountry(country);
+        return supplierStore.findByCountry(country);
     }
-    
+
     public List<Supplier> getSuppliersByRegion(String region) {
-        return supplierRepository.findByRegion(region);
+        return supplierStore.findByRegion(region);
     }
-    
+
     public Supplier updateSupplier(String id, String name, String contactEmail, String contactPhone,
                                    String country, String region) {
-        Supplier supplier = supplierRepository.findById(id)
+        Supplier supplier = supplierStore.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Supplier not found: " + id));
-        
+
         supplier.setName(name);
-        supplier.setContactEmail(contactEmail);
-        supplier.setContactPhone(contactPhone);
+        supplier.setContact(new ContactInfo(contactEmail, contactPhone));
         supplier.setCountry(country);
         supplier.setRegion(region);
-        
-        return supplierRepository.save(supplier);
+
+        return supplierStore.save(supplier);
     }
-    
+
     public void deleteSupplier(String id) {
-        Supplier supplier = supplierRepository.findById(id)
+        Supplier supplier = supplierStore.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Supplier not found: " + id));
-        supplierRepository.delete(supplier);
+        supplierStore.delete(supplier);
     }
 }

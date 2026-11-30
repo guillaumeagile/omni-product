@@ -1,26 +1,13 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.*;
 import java.util.Map;
 
-/** Contexte Catalog. Pricing, Storage, Transport et Supplier vivent dans leurs propres entités, liées par productId. */
-@Entity
-@Table(name = "products")
+/** Contexte Catalog. Pricing, Storage, Transport et Supplier vivent dans leurs propres types, liés par productId. */
 public class Product {
 
-    @Id
     private String id;
-
-    @Column(nullable = false)
     private String name;
-
-    @Column(unique = true, nullable = false)
     private String slug;
-
-    @ElementCollection
-    @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
-    @MapKeyColumn(name = "image_key")
-    @Column(name = "image_detail")
     private Map<String, String> images;
 
     public Product() {}
@@ -37,7 +24,6 @@ public class Product {
     public Map<String, String> getImages() { return images; }
     public void setImages(Map<String, String> images) { this.images = images; }
 
-    @Embeddable
     public static class Price {
         private Double base;
         private Double tax;
@@ -61,7 +47,6 @@ public class Product {
         public void setTaxRate(Double taxRate) { this.taxRate = taxRate; }
     }
 
-    @Embeddable
     public static class Warehouse {
         private String location;
 
@@ -75,7 +60,6 @@ public class Product {
         public void setLocation(String location) { this.location = location; }
     }
 
-    @Embeddable
     public static class Supplier {
         private String name;
         private String siren;

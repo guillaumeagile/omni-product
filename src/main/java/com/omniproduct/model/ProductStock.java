@@ -1,19 +1,11 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.*;
-
 /** Contexte Storage : quantités et entrepôt d'un produit. */
-@Entity
-@Table(name = "product_stock")
 public class ProductStock {
 
-    @Id
     private String productId;
-
     private Integer quantity;
     private Integer stock;
-
-    @Embedded
     private Product.Warehouse warehouse;
 
     public ProductStock() {}

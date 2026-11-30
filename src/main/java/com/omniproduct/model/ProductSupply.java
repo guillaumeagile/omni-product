@@ -1,21 +1,12 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.*;
 import java.util.Map;
 
 /** Contexte Supplier côté produit : référence le fournisseur par son identifiant. */
-@Entity
-@Table(name = "product_supply")
 public class ProductSupply {
 
-    @Id
     private String productId;
-
     private String supplierId;
-
-    @ElementCollection
-    @CollectionTable(name = "product_suppliers", joinColumns = @JoinColumn(name = "product_id"))
-    @MapKeyColumn(name = "region")
     private Map<String, Product.Supplier> suppliersRegions;
 
     public ProductSupply() {}

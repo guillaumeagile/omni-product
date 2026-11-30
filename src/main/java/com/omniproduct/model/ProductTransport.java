@@ -1,15 +1,9 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.*;
-
 /** Contexte Transport : poids et volume d'un produit. */
-@Entity
-@Table(name = "product_transport")
 public class ProductTransport {
 
-    @Id
     private String productId;
-
     private Double kilos;
     private String volume;
 

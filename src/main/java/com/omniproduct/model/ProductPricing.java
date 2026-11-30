@@ -1,22 +1,12 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.*;
 import java.util.List;
 
 /** Contexte Pricing : prix et remises d'un produit. */
-@Entity
-@Table(name = "product_pricing")
 public class ProductPricing {
 
-    @Id
     private String productId;
-
-    @Embedded
     private Product.Price price;
-
-    @ElementCollection
-    @CollectionTable(name = "product_discounts", joinColumns = @JoinColumn(name = "product_id"))
-    @Column(name = "discount")
     private List<String> discounts;
 
     public ProductPricing() {}

@@ -1,19 +1,11 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.*;
-
 /** Contexte Supplier. Les produits référencent le fournisseur par identifiant (voir ProductSupply). */
-@Entity
-@Table(name = "suppliers")
 public class Supplier {
-    @Id
+
     private String id;
-
     private String name;
-
-    @Embedded
     private ContactInfo contact;
-
     private String country;
     private String region;
 

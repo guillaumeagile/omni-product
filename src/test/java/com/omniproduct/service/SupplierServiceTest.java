@@ -1,8 +1,8 @@
 package com.omniproduct.service;
 
 import com.omniproduct.model.Supplier;
-import com.omniproduct.repository.SupplierRepository;
-import com.omniproduct.repository.ProductRepository;
+import com.omniproduct.persistence.SpringDataSupplierRepository;
+import com.omniproduct.persistence.SpringDataProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -22,10 +22,10 @@ class SupplierServiceTest {
     private SupplierService supplierService;
     
     @Autowired
-    private SupplierRepository supplierRepository;
+    private SpringDataSupplierRepository supplierRepository;
     
     @Autowired
-    private ProductRepository productRepository;
+    private SpringDataProductRepository productRepository;
     
     @BeforeEach
     void setUp() {

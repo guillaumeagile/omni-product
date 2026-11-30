@@ -1,9 +1,6 @@
 package com.omniproduct.model;
 
-import jakarta.persistence.Embeddable;
-
 /** Coordonnées d'un fournisseur. */
-@Embeddable
 public class ContactInfo {
 
     private String contactEmail;
